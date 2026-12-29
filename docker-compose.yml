@@ -1,0 +1,27 @@
+# Local stack for LendLoop: n8n only.
+# Convex runs either in the cloud (npx convex dev) or as the self-hosted
+# backend; Next.js runs with `npm run dev`.
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:latest
+    container_name: lendloop-n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - N8N_HOST=localhost
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      - GENERIC_TIMEZONE=UTC
+      # The Code nodes use Node's crypto module for HMAC signing/verification.
+      - NODE_FUNCTION_ALLOW_BUILTIN=crypto
+      # Shared secret for the Convex <-> n8n webhooks. Never commit a real value.
+      - N8N_SHARED_SECRET=${N8N_SHARED_SECRET}
+      # Convex HTTP actions base URL (the deployment's *.convex.site URL locally).
+      - LENDLOOP_SITE_URL=${LENDLOOP_SITE_URL}
+    volumes:
+      - n8n_data:/home/node/.n8n
+      - ./n8n:/workflows:ro
+
+volumes:
+  n8n_data:
